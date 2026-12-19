@@ -62,7 +62,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     torch.backends.cudnn.enable = True
     torch.backends.cudnn.benchmark = True
-    os.environ['CUDA_VISIBLE_DEVICES'] = '0'
+    os.environ.setdefault('CUDA_VISIBLE_DEVICES', '0')
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
     os.makedirs('./bev_pred/', exist_ok=True)
@@ -89,11 +89,13 @@ if __name__ == '__main__':
     metric = Metric(ele_range, test_set.num_grids_z, distance_wise=True)
 
     print("loading model {}".format(args.loadckpt))
-    state_dict = torch.load(args.loadckpt)
+    state_dict = torch.load(args.loadckpt, map_location='cuda', weights_only=True)
     model.load_state_dict(state_dict, strict=True)
 
     [metric_all, metric_depthwise] = test_sample(test_loader)
     info = 'test:    abs_err:%.3f, rmse:%.3f, >0.5cm:%.2f' % (metric_all[0], metric_all[1], metric_all[2]*100)
     print(info)
 
-    metric.plot_depthwise(metric_depthwise)
+    print('distance-wise [abs_err, rmse, >0.5cm] (far -> near):')
+    print(np.array2string(metric_depthwise, precision=3))
+    np.save('./bev_pred/metric_depthwise.npy', metric_depthwise)

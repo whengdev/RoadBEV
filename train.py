@@ -104,7 +104,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     torch.backends.cudnn.enable = True
     torch.backends.cudnn.benchmark = True
-    os.environ['CUDA_VISIBLE_DEVICES'] = '0'
+    os.environ.setdefault('CUDA_VISIBLE_DEVICES', '0')
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
     np.random.seed(args.seed)
@@ -151,7 +151,7 @@ if __name__ == '__main__':
     if args.loadckpt is not None:
         # load the checkpoint file specified by args.loadckpt
         print("loading model {}".format(args.loadckpt))
-        state_dict = torch.load(args.loadckpt)
+        state_dict = torch.load(args.loadckpt, map_location='cuda', weights_only=True)
         model.load_state_dict(state_dict, strict=True)
 
     scaler = GradScaler()

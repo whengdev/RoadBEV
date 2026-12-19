@@ -16,10 +16,10 @@ class RSRD(Dataset):
         self.stereo = stereo
         self.down_scale = down_scale
 
-        self.calib_path = '/dataset/RSRD_calib/'  # path for calibration files
+        self.calib_path = os.environ.get('RSRD_CALIB', '/data/dc-projects/roadbev_repro/downloads/RSRD_dev_toolkit/calibration_files/')  # path for calibration files
         # path for training set of RSRD-dense. Both the train and test sets in this work are from the train set of RSRD-dense
-        self.data_path = '/dataset/RSRD-dense/train/'   
-        preprocessed_path = './preprocessed/'  # path for preprocessed GT maps
+        self.data_path = os.environ.get('RSRD_DATA', '/data/dc-projects/roadbev_repro/data/RSRD-dense/train_half/')   
+        preprocessed_path = os.environ.get('RSRD_GT', '/data/dc-projects/roadbev_repro/data/preprocessed_dl/')  # path for preprocessed GT maps
 
         if self.training:
             self.load_dataset_names('./filenames/train/')
