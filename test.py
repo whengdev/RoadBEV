@@ -42,7 +42,7 @@ def test_sample(test_loader):
         times[i] = starter.elapsed_time(ender)
 
         metric.compute(pred, ele_gt, ele_mask)
-        with open('./bev_pred/' + cur_time[0] + '.pkl', 'wb') as f:
+        with open(os.path.join(args.pred_dir, cur_time[0] + '.pkl'), 'wb') as f:
             pickle.dump(pred.squeeze().data.cpu(), f)
     
     mean_time = times.mean().item()
@@ -56,6 +56,7 @@ if __name__ == '__main__':
     parser.add_argument('--stereo', action='store_true', help='if yes, use RoadBEV-stereo; otherwise, RoadBEV-mono')
     parser.add_argument('--cla_res', type=float, default=0.5, help='class resolution for elevation classification')
     parser.add_argument('--loadckpt', default='./checkpoints/20240407064559/checkpoint_epoch50_007500.ckpt', help='load the weights from a specific checkpoint')
+    parser.add_argument('--pred_dir', default='./bev_pred/', help='where to save predicted maps')
     parser.add_argument('--seed', type=int, default=837, metavar='S', help='random seed')
 
     # parse arguments, set seeds
@@ -65,7 +66,7 @@ if __name__ == '__main__':
     os.environ.setdefault('CUDA_VISIBLE_DEVICES', '0')
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
-    os.makedirs('./bev_pred/', exist_ok=True)
+    os.makedirs(args.pred_dir, exist_ok=True)
     
     if args.stereo:
         args.down_scale = 2
@@ -98,4 +99,4 @@ if __name__ == '__main__':
 
     print('distance-wise [abs_err, rmse, >0.5cm] (far -> near):')
     print(np.array2string(metric_depthwise, precision=3))
-    np.save('./bev_pred/metric_depthwise.npy', metric_depthwise)
+    np.save(os.path.join(args.pred_dir, 'metric_depthwise.npy'), metric_depthwise)
